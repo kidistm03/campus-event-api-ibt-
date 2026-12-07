@@ -1,11 +1,13 @@
-
 import {
   Controller,
   Get,
   Param,
   Query,
+  Post,
+  Body,
 } from '@nestjs/common';
 import { EventsService } from './events.service';
+import { Event } from './interfaces/event.interface';
 
 @Controller('events')
 export class EventsController {
@@ -17,16 +19,24 @@ export class EventsController {
   }
 
   @Get()
-  findAll(@Query() query: {
-    category?: string;
-    location?: string;
-    isPublished?: string;
-    sortBy?: string;
-    order?: string;
-    page?: string;
-    limit?: string;
-  }) {
+  findAll(
+    @Query()
+    query: {
+      category?: string;
+      location?: string;
+      isPublished?: string;
+      sortBy?: string;
+      order?: string;
+      page?: string;
+      limit?: string;
+    },
+  ) {
     return this.eventsService.findAll(query);
+  }
+
+  @Post()
+  create(@Body() body: Omit<Event, 'id'>) {
+    return this.eventsService.create(body);
   }
 
   @Get(':id/sessions')

@@ -2,6 +2,7 @@
 import {
   Injectable,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import { Event } from './interfaces/event.interface';
 import { Session } from './interfaces/session.interface';
@@ -127,17 +128,41 @@ export class EventsService {
     }
 
     if (isPublished !== undefined) {
+      if (!['true', 'false'].includes(isPublished)) {
+        throw new BadRequestException(
+          'isPublished must be true or false',
+        );
+      }
+
       filteredEvents = filteredEvents.filter(
         (event) => String(event.isPublished) === isPublished,
       );
     }
 
     if (!['eventDate', 'title'].includes(sortBy)) {
-      throw new Error('sortBy must be eventDate or title');
+      throw new BadRequestException(
+        'sortBy must be eventDate or title',
+      );
     }
 
     if (!['asc', 'desc'].includes(order)) {
-      throw new Error('order must be asc or desc');
+      throw new BadRequestException(
+        'order must be asc or desc',
+      );
+    }
+
+    const pageNumber = Number(page);
+    const limitNumber = Number(limit);
+
+    if (
+      !Number.isInteger(pageNumber) ||
+      !Number.isInteger(limitNumber) ||
+      pageNumber < 1 ||
+      limitNumber < 1
+    ) {
+      throw new BadRequestException(
+        'page and limit must be positive integers',
+      );
     }
 
     filteredEvents.sort((a, b) => {
@@ -149,18 +174,6 @@ export class EventsService {
 
       return order === 'asc' ? comparison : -comparison;
     });
-
-    const pageNumber = Number(page);
-    const limitNumber = Number(limit);
-
-    if (
-      !Number.isInteger(pageNumber) ||
-      !Number.isInteger(limitNumber) ||
-      pageNumber < 1 ||
-      limitNumber < 1
-    ) {
-      throw new Error('page and limit must be positive integers');
-    }
 
     const total = filteredEvents.length;
     const offset = (pageNumber - 1) * limitNumber;
@@ -219,5 +232,48 @@ export class EventsService {
     }
 
     return session;
+  }
+
+  create(data: Omit<Event, 'id'>): Event {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      throw new BadRequestException('Invalid event data');
+    }
+
+    const requiredStrings = [
+      data.title,
+      data.description,
+      data.location,
+      data.eventDate,
+      data.category,
+    ];
+
+    if (
+      requiredStrings.some(
+        (value) => typeof value !== 'string' || value.trim() === '',
+      )
+    ) {
+      throw new BadRequestException(
+        'All event fields must be provided',
+      );
+    }
+
+    if (typeof data.isPublished !== 'boolean') {
+      throw new BadRequestException(
+        'isPublished must be a boolean',
+      );
+    }
+
+    if (Number.isNaN(new Date(data.eventDate).getTime())) {
+      throw new BadRequestException('eventDate must be a valid date');
+    }
+
+    const newEvent: Event = {
+      id: `evt-${101 + this.events.length}`,
+      ...data,
+    };
+
+    this.events.push(newEvent);
+
+    return newEvent;
   }
 }
