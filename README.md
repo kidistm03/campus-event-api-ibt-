@@ -1,132 +1,186 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Campus Events API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A REST API built with NestJS and TypeScript for managing campus events and their sessions.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
 
-## Description
+## Project Requirements
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Node.js installed
+- npm installed
 
-## Project setup
+## Installation
+
+Clone the repository:
 
 ```bash
-$ npm install
+git clone YOUR_GITHUB_REPOSITORY_URL
 ```
 
-## Compile and run the project
+Move into the project directory:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+cd campus-events-api
 ```
 
-## Run tests
+Install the project dependencies:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
 ```
 
-## Deployment
+## Running the Application
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Start the development server:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The API will run at:
 
-## Observability
+http://localhost:3000/api
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+## API Endpoints
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/events | Retrieve all events |
+| GET | /api/events/upcoming | Retrieve upcoming events |
+| GET | /api/events/:id | Retrieve one event by ID |
+| GET | /api/events/:id/sessions | Retrieve sessions for an event |
+| GET | /api/events/:id/sessions/:sessionId | Retrieve one session |
+| POST | /api/events | Create a new event |
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+## Filtering, Sorting, and Pagination
 
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+The GET /api/events endpoint supports query parameters.
+
+| Parameter | Description | Example |
+|---|---|---|
+| category | Filter events by category | category=technology |
+| location | Filter events by location | location=Engineering Block |
+| isPublished | Filter by publication status | isPublished=true |
+| sortBy | Sort by eventDate or title | sortBy=title |
+| order | Sort ascending or descending | order=asc |
+| page | Select the page number | page=1 |
+| limit | Number of events per page | limit=5 |
+
+Example request:
+
+```text
+GET /api/events?category=technology&sortBy=title&order=asc&page=1&limit=5
+```
+
+The API filters events first, sorts the results, and then applies pagination.
+
+The pagination response contains:
+
+- items: Events on the current page.
+- total: Total number of matching events.
+- page: Current page number.
+- limit: Number of events per page.
+- totalPages: Total number of available pages.
+
+## Creating a New Event
+
+Send a POST request to:
+
+```text
+http://localhost:3000/api/events
+```
+
+Example JSON request body:
+
+```json
+{
+  "title": "Software Engineering Meetup",
+  "description": "A meetup for software engineering students",
+  "location": "Engineering Block",
+  "eventDate": "2027-02-10T09:00:00.000Z",
+  "category": "technology",
+  "isPublished": true
+}
+```
+
+The API automatically generates an event ID.
+
+## Sample Data
+
+The application contains five sample events:
+
+1. Technology Conference
+2. AI Workshop
+3. Football Competition
+4. Music Festival
+5. Programming Meetup
+
+It also contains four sample sessions belonging to two events.
+
+## Data Storage
+
+This project uses in-memory arrays to store events and sessions.
+
+No database is used.
+
+The data is reset when the application restarts.
+
+## Testing
+
+Run the automated end-to-end tests:
 
 ```bash
-$ npx @nestjs/observe link
+npm run test:e2e
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+The tests cover:
 
-Or do it by hand:
+- Retrieving all events.
+- Retrieving upcoming events.
+- Retrieving an event by ID.
+- Retrieving event sessions.
+- Retrieving one session.
+- Filtering events by category, location, and publication status.
+- Sorting events.
+- Pagination.
+- Handling missing events and sessions.
+- Valid and invalid event creation.
+- Invalid query parameters.
 
-```bash
-$ npm install @nestjs/observe
+**Test Results:** 15 tests passed successfully.
+
+## HTTP Status Codes
+
+| Status Code | Description |
+|---|---|
+| 200 | Request successful |
+| 201 | Event successfully created |
+| 400 | Invalid request data or query parameters |
+| 404 | Event or session not found |
+
+## Project Structure
+
+```text
+campus-events-api/
+│
+├── src/
+│   ├── events/
+│   │   ├── interfaces/
+│   │   │   ├── event.interface.ts
+│   │   │   └── session.interface.ts
+│   │   ├── events.controller.ts
+│   │   ├── events.module.ts
+│   │   └── events.service.ts
+│   │
+│   ├── app.controller.ts
+│   ├── app.module.ts
+│   ├── app.service.ts
+│   └── main.ts
+│
+├── test/
+│   ├── app.e2e-spec.ts
+│   └── jest-e2e.json
+│
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
