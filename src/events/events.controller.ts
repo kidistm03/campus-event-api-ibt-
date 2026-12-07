@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  Query,
 } from '@nestjs/common';
 import { EventsService } from './events.service';
 
@@ -16,8 +17,16 @@ export class EventsController {
   }
 
   @Get()
-  findAll() {
-    return this.eventsService.findAll();
+  findAll(@Query() query: {
+    category?: string;
+    location?: string;
+    isPublished?: string;
+    sortBy?: string;
+    order?: string;
+    page?: string;
+    limit?: string;
+  }) {
+    return this.eventsService.findAll(query);
   }
 
   @Get(':id/sessions')

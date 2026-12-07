@@ -91,8 +91,91 @@ export class EventsService {
     },
   ];
 
-  findAll(): Event[] {
-    return this.events;
+  findAll(
+    filters: {
+      category?: string;
+      location?: string;
+      isPublished?: string;
+      sortBy?: string;
+      order?: string;
+      page?: string;
+      limit?: string;
+    } = {},
+  ) {
+    const {
+      category,
+      location,
+      isPublished,
+      sortBy = 'eventDate',
+      order = 'asc',
+      page = '1',
+      limit = '5',
+    } = filters;
+
+    let filteredEvents = [...this.events];
+
+    if (category) {
+      filteredEvents = filteredEvents.filter(
+        (event) => event.category === category,
+      );
+    }
+
+    if (location) {
+      filteredEvents = filteredEvents.filter(
+        (event) => event.location === location,
+      );
+    }
+
+    if (isPublished !== undefined) {
+      filteredEvents = filteredEvents.filter(
+        (event) => String(event.isPublished) === isPublished,
+      );
+    }
+
+    if (!['eventDate', 'title'].includes(sortBy)) {
+      throw new Error('sortBy must be eventDate or title');
+    }
+
+    if (!['asc', 'desc'].includes(order)) {
+      throw new Error('order must be asc or desc');
+    }
+
+    filteredEvents.sort((a, b) => {
+      const comparison =
+        sortBy === 'title'
+          ? a.title.localeCompare(b.title)
+          : new Date(a.eventDate).getTime() -
+            new Date(b.eventDate).getTime();
+
+      return order === 'asc' ? comparison : -comparison;
+    });
+
+    const pageNumber = Number(page);
+    const limitNumber = Number(limit);
+
+    if (
+      !Number.isInteger(pageNumber) ||
+      !Number.isInteger(limitNumber) ||
+      pageNumber < 1 ||
+      limitNumber < 1
+    ) {
+      throw new Error('page and limit must be positive integers');
+    }
+
+    const total = filteredEvents.length;
+    const offset = (pageNumber - 1) * limitNumber;
+    const items = filteredEvents.slice(
+      offset,
+      offset + limitNumber,
+    );
+
+    return {
+      items,
+      total,
+      page: pageNumber,
+      limit: limitNumber,
+      totalPages: Math.ceil(total / limitNumber),
+    };
   }
 
   findUpcoming(): Event[] {
