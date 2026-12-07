@@ -1,3 +1,4 @@
+
 import { Injectable } from '@nestjs/common';
 import { Event } from './interfaces/event.interface';
 import { Session } from './interfaces/session.interface';
@@ -86,7 +87,16 @@ export class EventsService {
       room: 'Lab 2',
     },
   ];
+
   findAll(): Event[] {
-  return this.events;
-}
+    return this.events;
+  }
+
+  findUpcoming(): Event[] {
+    const now = new Date();
+
+    return this.events.filter(
+      (event) => new Date(event.eventDate) > now,
+    );
+  }
 }
