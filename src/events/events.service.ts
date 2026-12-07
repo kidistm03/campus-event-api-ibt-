@@ -1,5 +1,8 @@
 
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Event } from './interfaces/event.interface';
 import { Session } from './interfaces/session.interface';
 
@@ -108,5 +111,30 @@ export class EventsService {
     }
 
     return event;
+  }
+
+  findEventSessions(eventId: string): Session[] {
+    this.findOne(eventId);
+
+    return this.sessions.filter(
+      (session) => session.eventId === eventId,
+    );
+  }
+
+  findOneSession(eventId: string, sessionId: string): Session {
+    this.findOne(eventId);
+
+    const session = this.sessions.find(
+      (session) =>
+        session.id === sessionId && session.eventId === eventId,
+    );
+
+    if (!session) {
+      throw new NotFoundException(
+        `Session with ID ${sessionId} not found for event ${eventId}`,
+      );
+    }
+
+    return session;
   }
 }

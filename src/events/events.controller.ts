@@ -1,5 +1,9 @@
 
-import { Controller, Get, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+} from '@nestjs/common';
 import { EventsService } from './events.service';
 
 @Controller('events')
@@ -14,6 +18,19 @@ export class EventsController {
   @Get()
   findAll() {
     return this.eventsService.findAll();
+  }
+
+  @Get(':id/sessions')
+  findEventSessions(@Param('id') id: string) {
+    return this.eventsService.findEventSessions(id);
+  }
+
+  @Get(':id/sessions/:sessionId')
+  findOneSession(
+    @Param('id') id: string,
+    @Param('sessionId') sessionId: string,
+  ) {
+    return this.eventsService.findOneSession(id, sessionId);
   }
 
   @Get(':id')
