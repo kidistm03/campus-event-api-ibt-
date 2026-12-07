@@ -86,4 +86,7 @@ export class EventsService {
       room: 'Lab 2',
     },
   ];
+  findAll(): Event[] {
+  return this.events;
+}
 }
